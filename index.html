@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentasi Slide</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #121212;
+      color: #f1f1f1;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .viewer {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+    }
+    .viewer img {
+      max-width: 100%;
+      max-height: calc(100vh - 80px);
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      object-fit: contain;
+      background: #000;
+    }
+    .controls {
+      height: 60px;
+      background: #1e1e1e;
+      border-top: 1px solid #2e2e2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 0 20px;
+    }
+    button {
+      background: #2f2f2f;
+      color: #ffffff;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      background: #424242;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .counter {
+      font-size: 14px;
+      min-width: 80px;
+      text-align: center;
+      color: #cccccc;
+    }
+    .error-msg {
+      display: none;
+      text-align: center;
+      color: #f87171;
+      max-width: 480px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="viewer">
+    <img id="slide" src="assets/img/s-01.jpg" alt="Slide 1">
+    <div id="errorMsg" class="error-msg">
+      Gambar slide tidak ditemukan.<br>
+      Pastikan folder <b>assets/img/</b> berada di folder yang sama dengan file <b>index.html</b> ini.
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn" aria-label="Slide sebelumnya">&#8592; Sebelumnya</button>
+    <span id="counter" class="counter">1 / 7</span>
+    <button id="nextBtn" aria-label="Slide berikutnya">Berikutnya &#8594;</button>
+    <button id="fsBtn" aria-label="Layar penuh">Layar Penuh</button>
+  </div>
+
+  <script>
+    const totalSlides = 7;
+    let current = 1;
+
+    const img = document.getElementById('slide');
+    const errorMsg = document.getElementById('errorMsg');
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const fsBtn = document.getElementById('fsBtn');
+
+    function formatSlidePath(n) {
+      const num = String(n).padStart(2, '0');
+      return `assets/img/s-${num}.jpg`;
+    }
+
+    function updateSlide() {
+      img.style.display = 'block';
+      errorMsg.style.display = 'none';
+      img.src = formatSlidePath(current);
+      img.alt = `Slide ${current}`;
+      counter.textContent = `${current} / ${totalSlides}`;
+      prevBtn.disabled = current === 1;
+      nextBtn.disabled = current === totalSlides;
+    }
+
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
+      errorMsg.style.display = 'block';
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (current > 1) {
+        current--;
+        updateSlide();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (current < totalSlides) {
+        current++;
+        updateSlide();
+      }
+    });
+
+    fsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        if (current < totalSlides) { current++; updateSlide(); }
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (current > 1) { current--; updateSlide(); }
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>
